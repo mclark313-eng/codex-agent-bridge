@@ -5,17 +5,17 @@ from __future__ import annotations
 import os
 import sys
 
-from codex_folder_push.config import (
+from codex_agent_bridge.config import (
     ConfigError,
     Settings,
     is_protected_dir,
     is_too_broad,
 )
-from codex_folder_push.doctor import collect_findings
-from codex_folder_push.engine import ensure_private_dir
+from codex_agent_bridge.doctor import collect_findings
+from codex_agent_bridge.engine import ensure_private_dir
 
-CHAT_LABEL = "com.example.codex-folder-push.chat"
-WEBHOOK_LABEL = "com.example.codex-folder-push.webhook"
+CHAT_LABEL = "com.example.codex-agent-bridge.chat"
+WEBHOOK_LABEL = "com.example.codex-agent-bridge.webhook"
 
 
 def render_plist(template: str, values: dict[str, str]) -> str:
@@ -78,14 +78,14 @@ def prepare_agents(
             CHAT_LABEL,
             "chat",
             settings.chat.watch_dir,
-            "codex-folder-push-chat",
+            "codex-agent-bridge-chat",
         ),
         (
             settings.webhook.enabled,
             WEBHOOK_LABEL,
             "webhook",
             settings.webhook.watch_dir,
-            "codex-folder-push-webhook",
+            "codex-agent-bridge-webhook",
         ),
     ]
     for enabled, label, mode, watch_dir, log_stem in specs:

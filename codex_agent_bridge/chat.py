@@ -12,14 +12,14 @@ import os
 import re
 import subprocess
 
-from codex_folder_push import __version__
-from codex_folder_push.config import (
+from codex_agent_bridge import __version__
+from codex_agent_bridge.config import (
     ConfigError,
     Settings,
     mode_paths,
     thread_is_placeholder,
 )
-from codex_folder_push.engine import (
+from codex_agent_bridge.engine import (
     DeliveryError,
     append_private,
     make_logger,
@@ -173,7 +173,7 @@ def run(
     state_path, lock_path, log_path = mode_paths(settings, "chat")
     write = log or make_logger(log_path)
     if not seed:
-        write(f"chat: codex-folder-push {__version__}")
+        write(f"chat: codex-agent-bridge {__version__}")
     execute = runner or default_runner
 
     def handler(name: str, path: str, _redacted: bool) -> None:

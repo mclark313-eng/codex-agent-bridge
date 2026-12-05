@@ -7,10 +7,10 @@ import os
 import tempfile
 import unittest
 
-from codex_folder_push.chat import run as run_chat
-from codex_folder_push.engine import name_is_redacted
-from codex_folder_push.signing import verify_signature
-from codex_folder_push.webhook import build_payload, run as run_webhook
+from codex_agent_bridge.chat import run as run_chat
+from codex_agent_bridge.engine import name_is_redacted
+from codex_agent_bridge.signing import verify_signature
+from codex_agent_bridge.webhook import build_payload, run as run_webhook
 from tests.helpers import load_settings, silence
 
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 
-from codex_folder_push.config import (
+from codex_agent_bridge.config import (
     PLACEHOLDER_THREAD,
     Settings,
     is_protected_dir,
@@ -14,7 +14,7 @@ from codex_folder_push.config import (
     thread_is_placeholder,
     webhook_is_placeholder,
 )
-from codex_folder_push.webhook import check_secret_file
+from codex_agent_bridge.webhook import check_secret_file
 
 
 @dataclass

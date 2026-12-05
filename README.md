@@ -1,20 +1,20 @@
-# Auto-push files into an open Codex chat (and to AI agent webhooks) on macOS
+# Two-way bridge between any AI agent and an open Codex desktop chat on macOS
 
-When a file lands in a folder, this tool sends that note into an existing, open Codex desktop chat and keeps the thread updated. An AI agent or a script can hand work to a Codex thread, and send results back through a signed webhook, with no manual copy-paste and no polling.
+`codex-agent-bridge` is a two-way bridge between any AI agent or bot and an open Codex desktop chat in the ChatGPT app. A file dropped in one folder is pushed into that chat. A file dropped in the other folder is posted to the agent's webhook. There is no copy-paste and no polling.
 
-- A note written to your Inbox is pushed into an open Codex desktop chat in the ChatGPT app with `codex queue`, so the thread stays up to date.
-- A note written to your Outbox is posted to an agent webhook, signed with HMAC-SHA256. That is the reverse handoff.
-- launchd runs the folder watcher when the folder changes. A five-minute timer is only a backstop for changes that arrived while the Mac was asleep.
+- The agent writes a note in the Inbox. launchd starts the folder watcher, and `codex queue` pushes the message into the open Codex thread.
+- Codex, or a script, writes a result in the Outbox. The watcher POSTs it to a webhook signed with HMAC-SHA256. Any AI agent or webhook receiver can accept that POST.
+- The Mac has to be awake and the chat has to be open. A five-minute timer only covers changes that arrived while the Mac was asleep.
 
 ```mermaid
 flowchart LR
-  agent[AI agent or bot] -->|writes a note| inbox[Inbox folder]
+  agent[Any AI agent or bot] -->|writes a note| inbox[Inbox folder]
   inbox -->|launchd folder watcher| chat[Open Codex desktop chat]
   chat -->|writes a result| outbox[Outbox folder]
   outbox -->|signed webhook| agent
 ```
 
-This is the practical way to push a message to a Codex thread that is already open, and to hand work back to another agent. The two directions are independent. You can enable either one.
+This is a practical way to push a message to a Codex thread that is already open, and to hand a result back to the agent that asked. The two directions are independent. You can enable either one. The webhook side is not tied to a particular product.
 
 ## Use cases
 
@@ -23,6 +23,33 @@ These are the agent-to-agent handoffs the folder watcher is for:
 - A bot drops notes for your lead Codex chat. It writes `NOTE_….md` into the Inbox, and the open chat receives the note.
 - A CI job or a local script posts results. It writes a file into the Outbox, and the signed webhook wakes the agent that should read them.
 - Two AI agents coordinate through shared folders: one side hands work to the Codex desktop thread, and files written on the way back travel through the webhook.
+- Grok Bot, or any other webhook-capable agent, drops notes for the open Codex chat and receives results on its webhook routine.
+
+## Connecting your agent
+
+The bridge is two folders and one config file. Any AI agent or bot can use it. Grok Bot is one example, below.
+
+**Into the Codex chat.** The agent, or any script it can run, writes a file into the inbox folder. The filename must start with the chat prefix (`NOTE_` in the sample). The watcher pushes that file into the open Codex desktop chat.
+
+**Back to the agent.** Codex, or a script, writes a file into the outbox folder. The filename must start with the webhook prefix (`RESULT_` in the sample). The watcher POSTs the file to `webhook.url` with `Content-Type: application/json` and signs the raw body. The signature is in the `X-Hub-Signature-256` header: `sha256=` plus the HMAC-SHA256 hex digest. Any webhook receiver that checks that header can take this path.
+
+### Any webhook-capable agent
+
+1. Give the agent a webhook trigger that verifies `X-Hub-Signature-256` as HMAC-SHA256 over the raw request body. Compare against the header with a constant-time compare. Parse the JSON only after the signature matches.
+2. Save the signing secret in the file named by `webhook.secret_file`. The sample path is `~/.config/codex-agent-bridge/webhook.secret`. Create it with `umask 077` and run `chmod 600` on it. The config stores the path, never the secret.
+3. Set `webhook.url` to that agent's webhook URL. Use an `https` URL. `http://127.0.0.1` is accepted only for a listener on this Mac.
+4. Have the agent write notes into the inbox folder using the chat prefix. If the agent can create files on the Mac, point that write at the inbox. A local script or a CI job can write the same files.
+
+### Grok Bot setup
+
+Grok Bot can sit on either side of the bridge.
+
+1. Create a Grok Bot routine with a webhook trigger and HMAC-SHA256 signature verification for the `X-Hub-Signature-256` header.
+2. Save that routine's signing secret in `~/.config/codex-agent-bridge/webhook.secret` and run `chmod 600` on the file.
+3. Set `webhook.url` in `~/.config/codex-agent-bridge/config.json` to the routine's webhook URL. The sample config uses the placeholder `https://example.com/webhook`. Replace that placeholder with the URL the routine gives you. Keep a private URL out of git.
+4. Have the bot write notes into the inbox folder with the prefix you chose (`NOTE_` by default). If Grok Bot has access to this Mac, have it write those notes directly into the inbox. The bridge then pushes each new file into the open Codex desktop chat.
+
+Grok Bot and Codex are trademarks of their owners. This is an unofficial community project.
 
 ## Why it exists
 
@@ -49,10 +76,10 @@ A shared app-server daemon, or an external `turn/start` against the desktop app,
 1. Clone this repository and look at `config.example.json`. Copy it to the config path:
 
    ```bash
-   mkdir -p ~/.config/codex-folder-push
-   cp config.example.json ~/.config/codex-folder-push/config.json
-   chmod 700 ~/.config/codex-folder-push
-   chmod 600 ~/.config/codex-folder-push/config.json
+   mkdir -p ~/.config/codex-agent-bridge
+   cp config.example.json ~/.config/codex-agent-bridge/config.json
+   chmod 700 ~/.config/codex-agent-bridge
+   chmod 600 ~/.config/codex-agent-bridge/config.json
    ```
 
 2. Edit the config. Set the Inbox and Outbox folders, the filename prefixes, the Codex thread id, and the webhook URL. Leave `webhook.secret_file` as a path. The secret itself never goes in the config.
@@ -63,8 +90,8 @@ A shared app-server daemon, or an external `turn/start` against the desktop app,
 
    ```bash
    umask 077
-   cat > ~/.config/codex-folder-push/webhook.secret
-   chmod 600 ~/.config/codex-folder-push/webhook.secret
+   cat > ~/.config/codex-agent-bridge/webhook.secret
+   chmod 600 ~/.config/codex-agent-bridge/webhook.secret
    ```
 
    The file is the raw secret, one line, with no `sha256=` prefix. The tool strips trailing whitespace.
@@ -78,9 +105,9 @@ A shared app-server daemon, or an external `turn/start` against the desktop app,
    ./install.sh
    ```
 
-   `install.sh` copies the program into `~/Library/Application Support/codex-folder-push`, renders the LaunchAgent plists from `templates/launchagent.plist.template` using your paths, and loads them with `launchctl bootstrap`.
+   `install.sh` copies the program into `~/Library/Application Support/codex-agent-bridge`, renders the LaunchAgent plists from `templates/launchagent.plist.template` using your paths, and loads them with `launchctl bootstrap`.
 
-The labels are `com.example.codex-folder-push.chat` and `com.example.codex-folder-push.webhook`. Each agent watches its own folder, runs at load, and runs again at `start_interval_seconds` (300 by default). launchd also waits 10 seconds between bursts of changes.
+The labels are `com.example.codex-agent-bridge.chat` and `com.example.codex-agent-bridge.webhook`. Each agent watches its own folder, runs at load, and runs again at `start_interval_seconds` (300 by default). launchd also waits 10 seconds between bursts of changes.
 
 The first run only records the files already in the folder. It does not deliver them. Add a new note after that, or change the contents of an existing one. Renaming counts as new. `touch` does not, because the seen-state is a SHA-256 of the contents. To record the current files again without delivering them:
 
@@ -104,14 +131,14 @@ On the Mac, after the config is filled in:
 ./install.sh test
 ./install.sh seed
 printf 'Hello from the inbox\n' > ~/Inbox/NOTE_manual_test.md
-tail -f ~/Library/Logs/codex-folder-push-chat.log
+tail -f ~/Library/Logs/codex-agent-bridge-chat.log
 ```
 
 A dry run lists what the next pass would do and does not write state or contact Codex or the webhook:
 
 ```bash
-PYTHONPATH=. python3 -m codex_folder_push dry-run chat
-PYTHONPATH=. python3 -m codex_folder_push dry-run webhook
+PYTHONPATH=. python3 -m codex_agent_bridge dry-run chat
+PYTHONPATH=. python3 -m codex_agent_bridge dry-run webhook
 ```
 
 `pending` will be pushed. `will-seed` means the first run has not happened yet, so those files will be recorded and not sent. `seen` has already been delivered. `redacted` matches a redact keyword and will not be sent to the chat. `pending-redacted` will be posted to the webhook without its contents.
@@ -150,8 +177,8 @@ That unloads both agents and deletes their plists from `~/Library/LaunchAgents`.
 To stop one agent without deleting the plist:
 
 ```bash
-launchctl bootout gui/$(id -u)/com.example.codex-folder-push.chat
-launchctl bootout gui/$(id -u)/com.example.codex-folder-push.webhook
+launchctl bootout gui/$(id -u)/com.example.codex-agent-bridge.chat
+launchctl bootout gui/$(id -u)/com.example.codex-agent-bridge.webhook
 ```
 
 Load it again later with `./install.sh`.
@@ -219,20 +246,20 @@ The file is JSON so Python 3.9 can read it with the standard library. A `.toml` 
 | `redact_keywords` | If a filename contains any of these, contents are withheld. Default: `["CODES"]`. |
 | `stability_seconds` | How long the size must hold still. Default: 2. |
 | `notify_cooldown_seconds` | Repeat window for the same alert. Default: 600. |
-| `state_dir` | Seen-state. Default: `~/Library/Application Support/codex-folder-push/state`. |
+| `state_dir` | Seen-state. Default: `~/Library/Application Support/codex-agent-bridge/state`. |
 | `log_dir` | Log directory. Default: `~/Library/Logs`. |
 | `start_interval_seconds` | launchd backstop. Default: 300. |
 
-`CODEX_FOLDER_PUSH_CONFIG` or `--config PATH` selects a different file.
+`CODEX_AGENT_BRIDGE_CONFIG` or `--config PATH` selects a different file.
 
 Commands:
 
 ```text
-codex-folder-push chat
-codex-folder-push webhook
-codex-folder-push seed [chat|webhook|all]
-codex-folder-push dry-run [chat|webhook]
-codex-folder-push test
+codex-agent-bridge chat
+codex-agent-bridge webhook
+codex-agent-bridge seed [chat|webhook|all]
+codex-agent-bridge dry-run [chat|webhook]
+codex-agent-bridge test
 ```
 
 ## Security
@@ -256,8 +283,8 @@ codex-folder-push test
 ## Layout
 
 ```text
-codex_folder_push/    watcher library and the command line
-bin/codex-folder-push runner used by the LaunchAgent
+codex_agent_bridge/    watcher library and the command line
+bin/codex-agent-bridge runner used by the LaunchAgent
 templates/            LaunchAgent plist template
 config.example.json   placeholders only
 install.sh            copy, render, and load the agents
@@ -267,7 +294,7 @@ tests/                unit tests with codex, osascript, and the network mocked
 
 Logs:
 
-- `~/Library/Logs/codex-folder-push-chat.log` and `codex-folder-push-webhook.log` are written by the tool.
+- `~/Library/Logs/codex-agent-bridge-chat.log` and `codex-agent-bridge-webhook.log` are written by the tool.
 - The matching `.out` and `.err` files are the launchd standard streams.
 
 ## License

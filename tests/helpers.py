@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import os
 
-from codex_folder_push.config import load_config
+from codex_agent_bridge.config import load_config
 
 
 def write_config(tmp: str, **updates) -> str:

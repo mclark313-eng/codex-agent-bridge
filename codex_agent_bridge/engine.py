@@ -9,7 +9,7 @@ import os
 import subprocess
 import time
 
-from codex_folder_push.config import is_protected_dir
+from codex_agent_bridge.config import is_protected_dir
 
 WINDOW_SECONDS = 3600.0
 

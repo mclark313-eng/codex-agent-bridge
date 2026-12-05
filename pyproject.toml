@@ -1,7 +1,7 @@
 [project]
-name = "codex-folder-push"
+name = "codex-agent-bridge"
 version = "0.1.0"
-description = "Push a dropped file into an open Codex desktop chat, or to a signed AI-agent webhook, on macOS."
+description = "Two-way macOS bridge between any AI agent and an open Codex desktop chat."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
@@ -10,11 +10,11 @@ authors = [{ name = "<your name>" }]
 dependencies = []
 
 [project.scripts]
-codex-folder-push = "codex_folder_push.__main__:main"
+codex-agent-bridge = "codex_agent_bridge.__main__:main"
 
 [build-system]
 requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["codex_folder_push*"]
+include = ["codex_agent_bridge*"]

@@ -5,26 +5,29 @@ Nothing here is applied automatically.
 
 ## Repository name
 
-`codex-folder-push`
+`codex-agent-bridge`
 
 ## Tagline
 
-Auto-push files into an open Codex chat (and to AI agent webhooks) on macOS
+Two-way bridge between any AI agent and an open Codex desktop chat on macOS
 
 ## GitHub description
 
-243 characters (limit 350):
+280 characters (limit 350):
 
 ```
-When a file lands in a folder, push that note into an open Codex desktop chat in the ChatGPT app with codex queue, or POST it to an AI agent webhook. A macOS launchd folder watcher for agent-to-agent handoff, with no copy-paste and no polling.
+Two-way bridge on macOS between any AI agent and an open Codex desktop chat. Drop a file to push a note into the chat with codex queue, or POST a file to any agent webhook with HMAC-SHA256. Grok Bot is one supported example. A launchd folder watcher: no copy-paste and no polling.
 ```
 
 ## Topics
 
 - codex
+- codex-bridge
 - openai-codex
 - chatgpt
 - ai-agents
+- grok
+- grokbot
 - automation
 - macos
 - launchd

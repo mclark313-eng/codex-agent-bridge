@@ -6,9 +6,9 @@ import os
 import tempfile
 import unittest
 
-from codex_folder_push.chat import run as run_chat
-from codex_folder_push.engine import file_digest, is_stable, read_state
-from codex_folder_push.config import mode_paths
+from codex_agent_bridge.chat import run as run_chat
+from codex_agent_bridge.engine import file_digest, is_stable, read_state
+from codex_agent_bridge.config import mode_paths
 from tests.helpers import load_settings, silence
 
 

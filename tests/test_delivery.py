@@ -7,11 +7,11 @@ import os
 import tempfile
 import unittest
 
-from codex_folder_push.chat import build_queue_command, run as run_chat
-from codex_folder_push.config import mode_paths
-from codex_folder_push.engine import notification_command
-from codex_folder_push.signing import verify_signature
-from codex_folder_push.webhook import run as run_webhook
+from codex_agent_bridge.chat import build_queue_command, run as run_chat
+from codex_agent_bridge.config import mode_paths
+from codex_agent_bridge.engine import notification_command
+from codex_agent_bridge.signing import verify_signature
+from codex_agent_bridge.webhook import run as run_webhook
 from tests.helpers import load_settings, silence
 
 

@@ -16,7 +16,7 @@
     <string>@@HOME@@</string>
     <key>PATH</key>
     <string>/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin</string>
-    <key>CODEX_FOLDER_PUSH_CONFIG</key>
+    <key>CODEX_AGENT_BRIDGE_CONFIG</key>
     <string>@@CONFIG_PATH@@</string>
   </dict>
   <key>WatchPaths</key>

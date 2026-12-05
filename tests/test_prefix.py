@@ -6,7 +6,7 @@ import os
 import tempfile
 import unittest
 
-from codex_folder_push.engine import list_matching_files
+from codex_agent_bridge.engine import list_matching_files
 
 
 class PrefixFilterTest(unittest.TestCase):

@@ -8,20 +8,20 @@ import os
 import urllib.error
 import urllib.request
 
-from codex_folder_push import __version__
-from codex_folder_push.config import (
+from codex_agent_bridge import __version__
+from codex_agent_bridge.config import (
     ConfigError,
     Settings,
     mode_paths,
     webhook_is_placeholder,
 )
-from codex_folder_push.engine import (
+from codex_agent_bridge.engine import (
     DeliveryError,
     make_logger,
     process_watch,
     read_capped,
 )
-from codex_folder_push.signing import sign_body
+from codex_agent_bridge.signing import sign_body
 
 WEBHOOK_TIMEOUT = 30
 MAX_SECRET_BYTES = 4096
@@ -125,7 +125,7 @@ def run(
     state_path, lock_path, log_path = mode_paths(settings, "webhook")
     write = log or make_logger(log_path)
     if not seed:
-        write(f"webhook: codex-folder-push {__version__}")
+        write(f"webhook: codex-agent-bridge {__version__}")
     send = poster or default_poster
 
     def handler(name: str, path: str, redacted: bool) -> None:
@@ -150,7 +150,7 @@ def run(
         signature = sign_body(secret, body)
         headers = {
             "Content-Type": "application/json; charset=utf-8",
-            "User-Agent": "codex-folder-push",
+            "User-Agent": "codex-agent-bridge",
             "X-Hub-Signature-256": signature,
         }
         status = send(settings.webhook.url, body, headers, WEBHOOK_TIMEOUT)

@@ -6,9 +6,9 @@ import os
 import tempfile
 import unittest
 
-from codex_folder_push.chat import run as run_chat
-from codex_folder_push.config import mode_paths
-from codex_folder_push.engine import cap_blocks, prune_runs, read_state, save_state
+from codex_agent_bridge.chat import run as run_chat
+from codex_agent_bridge.config import mode_paths
+from codex_agent_bridge.engine import cap_blocks, prune_runs, read_state, save_state
 from tests.helpers import load_settings, silence
 
 

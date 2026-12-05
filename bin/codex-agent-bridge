@@ -6,11 +6,11 @@ from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
 for _folder in (_HERE, _HERE.parent):
-    if (_folder / "codex_folder_push").is_dir():
+    if (_folder / "codex_agent_bridge").is_dir():
         sys.path.insert(0, str(_folder))
         break
 
-from codex_folder_push.__main__ import main
+from codex_agent_bridge.__main__ import main
 
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from codex_folder_push.signing import sign_body, verify_signature
+from codex_agent_bridge.signing import sign_body, verify_signature
 
 # Precomputed out of band for secret b"example-secret" and the body below.
 _BODY = b'{"event":"new_file","filename":"NOTE_hello.md"}'

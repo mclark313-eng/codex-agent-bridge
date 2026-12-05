@@ -6,9 +6,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CONFIG_DIR="${HOME}/.config/codex-folder-push"
-CONFIG_PATH="${CODEX_FOLDER_PUSH_CONFIG:-${CONFIG_DIR}/config.json}"
-INSTALL_DIR="${HOME}/Library/Application Support/codex-folder-push"
+CONFIG_DIR="${HOME}/.config/codex-agent-bridge"
+CONFIG_PATH="${CODEX_AGENT_BRIDGE_CONFIG:-${CONFIG_DIR}/config.json}"
+INSTALL_DIR="${HOME}/Library/Application Support/codex-agent-bridge"
 AGENT_DIR="${HOME}/Library/LaunchAgents"
 TEMPLATE="${ROOT}/templates/launchagent.plist.template"
 
@@ -36,26 +36,26 @@ PY
 cmd="${1:-install}"
 
 run_tool() {
-  if [[ -x "${INSTALL_DIR}/codex-folder-push" ]]; then
-    CODEX_FOLDER_PUSH_CONFIG="$CONFIG_PATH" "$PYTHON" "${INSTALL_DIR}/codex-folder-push" "$@"
+  if [[ -x "${INSTALL_DIR}/codex-agent-bridge" ]]; then
+    CODEX_AGENT_BRIDGE_CONFIG="$CONFIG_PATH" "$PYTHON" "${INSTALL_DIR}/codex-agent-bridge" "$@"
   else
-    CODEX_FOLDER_PUSH_CONFIG="$CONFIG_PATH" PYTHONPATH="$ROOT" "$PYTHON" -m codex_folder_push "$@"
+    CODEX_AGENT_BRIDGE_CONFIG="$CONFIG_PATH" PYTHONPATH="$ROOT" "$PYTHON" -m codex_agent_bridge "$@"
   fi
 }
 
 copy_program() {
   mkdir -p "$INSTALL_DIR"
-  rm -rf "${INSTALL_DIR}/codex_folder_push"
-  cp -R "${ROOT}/codex_folder_push" "${INSTALL_DIR}/codex_folder_push"
-  "$PYTHON" - "${INSTALL_DIR}/codex_folder_push" <<'PY'
+  rm -rf "${INSTALL_DIR}/codex_agent_bridge"
+  cp -R "${ROOT}/codex_agent_bridge" "${INSTALL_DIR}/codex_agent_bridge"
+  "$PYTHON" - "${INSTALL_DIR}/codex_agent_bridge" <<'PY'
 import pathlib, shutil, sys
 root = pathlib.Path(sys.argv[1])
 for path in list(root.rglob("__pycache__")):
     if path.is_dir():
         shutil.rmtree(path, ignore_errors=True)
 PY
-  cp "${ROOT}/bin/codex-folder-push" "${INSTALL_DIR}/codex-folder-push"
-  chmod 755 "${INSTALL_DIR}/codex-folder-push"
+  cp "${ROOT}/bin/codex-agent-bridge" "${INSTALL_DIR}/codex-agent-bridge"
+  chmod 755 "${INSTALL_DIR}/codex-agent-bridge"
 }
 
 ensure_config() {
@@ -84,10 +84,10 @@ install_agents() {
   manifest="$(mktemp)"
   # shellcheck disable=SC2064
   trap "rm -f '$manifest'" EXIT
-  CODEX_FOLDER_PUSH_CONFIG="$CONFIG_PATH" PYTHONPATH="$INSTALL_DIR" \
-    "$PYTHON" -m codex_folder_push prepare-install \
+  CODEX_AGENT_BRIDGE_CONFIG="$CONFIG_PATH" PYTHONPATH="$INSTALL_DIR" \
+    "$PYTHON" -m codex_agent_bridge prepare-install \
       --python "$PYTHON" \
-      --program "${INSTALL_DIR}/codex-folder-push" \
+      --program "${INSTALL_DIR}/codex-agent-bridge" \
       --agent-dir "$AGENT_DIR" \
       --template "$TEMPLATE" \
       --home "$HOME" >"$manifest"
@@ -123,8 +123,8 @@ case "$cmd" in
       echo "No config at ${CONFIG_PATH}. Copy config.example.json there and edit it." >&2
       exit 1
     fi
-    PYTHONPATH="$ROOT" CODEX_FOLDER_PUSH_CONFIG="$CONFIG_PATH" \
-      "$PYTHON" -m codex_folder_push test
+    PYTHONPATH="$ROOT" CODEX_AGENT_BRIDGE_CONFIG="$CONFIG_PATH" \
+      "$PYTHON" -m codex_agent_bridge test
     ;;
   -h|--help|help)
     usage

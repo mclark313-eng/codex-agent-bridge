@@ -9,9 +9,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from codex_folder_push.config import ConfigError, load_config
-from codex_folder_push.doctor import collect_findings
-from codex_folder_push.plist import CHAT_LABEL, WEBHOOK_LABEL, prepare_agents, render_plist
+from codex_agent_bridge.config import ConfigError, load_config
+from codex_agent_bridge.doctor import collect_findings
+from codex_agent_bridge.plist import CHAT_LABEL, WEBHOOK_LABEL, prepare_agents, render_plist
 from tests.helpers import load_settings, write_config
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,7 +104,7 @@ class ConfigAndPlistTest(unittest.TestCase):
             {
                 "LABEL": CHAT_LABEL,
                 "PYTHON": "/usr/bin/python3",
-                "PROGRAM": "/tmp/example/codex-folder-push",
+                "PROGRAM": "/tmp/example/codex-agent-bridge",
                 "MODE": "chat",
                 "HOME": "/tmp/example",
                 "CONFIG_PATH": "/tmp/example/config.json",
@@ -129,7 +129,7 @@ class ConfigAndPlistTest(unittest.TestCase):
             actions = prepare_agents(
                 settings,
                 python_bin="/usr/bin/python3",
-                program=os.path.join(tmp, "codex-folder-push"),
+                program=os.path.join(tmp, "codex-agent-bridge"),
                 agent_dir=agent_dir,
                 template_path=str(ROOT / "templates" / "launchagent.plist.template"),
                 home=tmp,

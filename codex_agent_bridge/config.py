@@ -73,10 +73,10 @@ class Settings:
 
 
 def default_config_path() -> str:
-    override = os.environ.get("CODEX_FOLDER_PUSH_CONFIG")
+    override = os.environ.get("CODEX_AGENT_BRIDGE_CONFIG")
     if override:
         return os.path.expanduser(override)
-    return os.path.join(os.path.expanduser("~"), ".config", "codex-folder-push", "config.json")
+    return os.path.join(os.path.expanduser("~"), ".config", "codex-agent-bridge", "config.json")
 
 
 def load_config(path: str | None = None) -> Settings:
@@ -106,7 +106,7 @@ def load_config(path: str | None = None) -> Settings:
     if interval < 30 or interval > 86400:
         raise ConfigError("start_interval_seconds must be between 30 and 86400")
     state_dir = _expand_path(
-        data.get("state_dir") or "~/Library/Application Support/codex-folder-push/state",
+        data.get("state_dir") or "~/Library/Application Support/codex-agent-bridge/state",
         "state_dir",
     )
     log_dir = _expand_path(data.get("log_dir") or "~/Library/Logs", "log_dir")
@@ -126,7 +126,7 @@ def load_config(path: str | None = None) -> Settings:
 def mode_paths(settings: Settings, mode: str) -> tuple[str, str, str]:
     state_path = os.path.join(settings.state_dir, f"{mode}.json")
     lock_path = os.path.join(settings.state_dir, f"{mode}.lock")
-    log_path = os.path.join(settings.log_dir, f"codex-folder-push-{mode}.log")
+    log_path = os.path.join(settings.log_dir, f"codex-agent-bridge-{mode}.log")
     return state_path, lock_path, log_path
 
 
@@ -244,7 +244,7 @@ def _load_webhook(raw: dict) -> WebhookSettings:
     url = _plain_string(raw.get("url", PLACEHOLDER_URL), "webhook.url")
     _validate_url(url)
     secret_file = _expand_path(
-        raw.get("secret_file", "~/.config/codex-folder-push/webhook.secret"),
+        raw.get("secret_file", "~/.config/codex-agent-bridge/webhook.secret"),
         "webhook.secret_file",
     )
     label = _plain_string(raw.get("folder_label", ""), "webhook.folder_label").strip()

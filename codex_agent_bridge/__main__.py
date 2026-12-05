@@ -1,32 +1,32 @@
-"""Command line entry point for the folder watchers."""
+"""Command line entry point for the agent-to-Codex bridge."""
 
 from __future__ import annotations
 
 import os
 import sys
 
-from codex_folder_push import __version__
-from codex_folder_push.chat import run as run_chat
-from codex_folder_push.config import ConfigError, load_config, mode_paths
-from codex_folder_push.doctor import collect_findings
-from codex_folder_push.engine import StateError, file_digest, list_matching_files, name_is_redacted, read_state
-from codex_folder_push.plist import prepare_agents
-from codex_folder_push.webhook import run as run_webhook
+from codex_agent_bridge import __version__
+from codex_agent_bridge.chat import run as run_chat
+from codex_agent_bridge.config import ConfigError, load_config, mode_paths
+from codex_agent_bridge.doctor import collect_findings
+from codex_agent_bridge.engine import StateError, file_digest, list_matching_files, name_is_redacted, read_state
+from codex_agent_bridge.plist import prepare_agents
+from codex_agent_bridge.webhook import run as run_webhook
 
 USAGE = """\
-codex-folder-push — push folder notes into an open Codex chat or a signed webhook
+codex-agent-bridge — two-way bridge between any AI agent and an open Codex chat
 
 Usage:
-  codex-folder-push chat
-  codex-folder-push webhook
-  codex-folder-push seed [chat|webhook|all]
-  codex-folder-push dry-run [chat|webhook]
-  codex-folder-push test
-  codex-folder-push prepare-install --python PATH --program PATH --agent-dir PATH --template PATH
+  codex-agent-bridge chat
+  codex-agent-bridge webhook
+  codex-agent-bridge seed [chat|webhook|all]
+  codex-agent-bridge dry-run [chat|webhook]
+  codex-agent-bridge test
+  codex-agent-bridge prepare-install --python PATH --program PATH --agent-dir PATH --template PATH
 
 Options:
-  --config PATH    Config file. Defaults to $CODEX_FOLDER_PUSH_CONFIG or
-                   ~/.config/codex-folder-push/config.json
+  --config PATH    Config file. Defaults to $CODEX_AGENT_BRIDGE_CONFIG or
+                   ~/.config/codex-agent-bridge/config.json
 """
 
 
@@ -138,7 +138,7 @@ def _dry_run(settings, mode: str) -> int:
 
 
 def _test(settings) -> int:
-    print(f"codex-folder-push {__version__}")
+    print(f"codex-agent-bridge {__version__}")
     findings = collect_findings(settings)
     for finding in findings:
         print(f"{finding.level}: {finding.message}")
@@ -200,7 +200,7 @@ def _take_config(argv: list[str]) -> tuple[str | None, list[str]]:
             continue
         rest.append(token)
         index += 1
-    if config_path is None and not os.environ.get("CODEX_FOLDER_PUSH_CONFIG"):
+    if config_path is None and not os.environ.get("CODEX_AGENT_BRIDGE_CONFIG"):
         # load_config falls back to the default path. Keep that behavior.
         return None, rest
     return config_path, rest
