@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>@@LABEL@@</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>@@PYTHON@@</string>
+    <string>@@PROGRAM@@</string>
+    <string>@@MODE@@</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key>
+    <string>@@HOME@@</string>
+    <key>PATH</key>
+    <string>/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin</string>
+    <key>CODEX_FOLDER_PUSH_CONFIG</key>
+    <string>@@CONFIG_PATH@@</string>
+  </dict>
+  <key>WatchPaths</key>
+  <array>
+    <string>@@WATCH_DIR@@</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>@@START_INTERVAL@@</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>StandardOutPath</key>
+  <string>@@LOG_OUT@@</string>
+  <key>StandardErrorPath</key>
+  <string>@@LOG_ERR@@</string>
+</dict>
+</plist>

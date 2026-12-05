@@ -1,0 +1,32 @@
+{
+  "chat": {
+    "enabled": true,
+    "watch_dir": "~/Inbox",
+    "queue_dir": "~/Queue",
+    "prefix": "NOTE_",
+    "thread_id": "YOUR_THREAD_ID",
+    "codex_bin": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex",
+    "max_note_bytes": 61440,
+    "max_runs_per_hour": 15,
+    "max_attempts": 3,
+    "preamble": "[Automatic delivery from a folder watcher]",
+    "footer": "Please read this note and reply in this chat with a short summary, proposed actions, and open questions. Do not change files or start work until you are asked to in this chat."
+  },
+  "webhook": {
+    "enabled": true,
+    "watch_dir": "~/Outbox",
+    "prefix": "RESULT_",
+    "url": "https://example.com/webhook",
+    "secret_file": "~/.config/codex-folder-push/webhook.secret",
+    "folder_label": "Outbox",
+    "max_content_bytes": 204800,
+    "max_runs_per_hour": 15,
+    "max_attempts": 3
+  },
+  "redact_keywords": ["CODES"],
+  "stability_seconds": 2,
+  "notify_cooldown_seconds": 600,
+  "state_dir": "~/Library/Application Support/codex-folder-push/state",
+  "log_dir": "~/Library/Logs",
+  "start_interval_seconds": 300
+}
