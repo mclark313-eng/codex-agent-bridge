@@ -299,4 +299,4 @@ Logs:
 
 ## License
 
-MIT. The copyright line in `LICENSE` is `<your name>` until the owner fills it in.
+MIT. The copyright line in `LICENSE` is `Copyright (c) 2026 Marcus Clark`.
