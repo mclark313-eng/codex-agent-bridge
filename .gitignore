@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+dist/
+build/
+
+# Local config, secrets, seen-state, and logs. The example config is tracked.
+config.json
+config.toml
+*.secret
+webhook.secret
+webhook-secret
+.env
+.env.*
+state/
+*.log
+*.out
+*.err
+
+.DS_Store
